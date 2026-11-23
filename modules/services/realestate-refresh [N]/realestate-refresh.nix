@@ -2,7 +2,7 @@
 {
   # Scheduled refreshes of ~/src/siigna/realestate, run as siigna in the repo's own dev shell:
   #   weekly  (Mon 06:00): RentCast listings (~2 paid API requests), DuckDB + web map rebuild, commit listings
-  #   monthly (1st 01:00): both county scrapes (~5 h, polite delays), GIS layers, rebuild, commit snapshots
+  #   monthly (1st 01:00): GIS layers, every county scrape in parallel (Elko ~13 h), rebuild, commit snapshots
   # Each ends with a Metabase restart (it holds the replaced DB file open). A shared flock keeps the two from
   # rebuilding the DB at the same time when the 1st falls on a Monday. On success, realestate-alerts sends
   # what's new (listings, price cuts, tax deeds, delinquency, watchlist) through the Hermes/Leonard
@@ -45,9 +45,10 @@
       };
     in
     {
-      systemd.services.realestate-weekly = job "weekly" "2h";
+      # long limits: Elko alone scrapes ~13 h, and weekly may wait on the shared lock while monthly runs
+      systemd.services.realestate-weekly = job "weekly" "36h";
       systemd.timers.realestate-weekly = timer "Mon *-*-* 06:00:00";
-      systemd.services.realestate-monthly = job "monthly" "12h";
+      systemd.services.realestate-monthly = job "monthly" "36h";
       systemd.timers.realestate-monthly = timer "*-*-01 01:00:00";
       systemd.services.realestate-alerts = {
         description = "realestate Telegram alerts";
