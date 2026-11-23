@@ -19,6 +19,7 @@ in
         atop
         lightbar
         hermes
+        metabase
       ];
 
       networking.hostName = "steammachine";
