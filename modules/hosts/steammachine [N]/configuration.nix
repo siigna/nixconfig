@@ -21,6 +21,7 @@ in
         hermes
         metabase
         realestate-refresh
+        land-tunnel
       ];
 
       networking.hostName = "steammachine";
