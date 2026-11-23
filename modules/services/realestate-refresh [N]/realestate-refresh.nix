@@ -4,13 +4,17 @@
   #   weekly  (Mon 06:00): RentCast listings (~2 paid API requests), DuckDB + web map rebuild, commit listings
   #   monthly (1st 01:00): both county scrapes (~5 h, polite delays), GIS layers, rebuild, commit snapshots
   # Each ends with a Metabase restart (it holds the replaced DB file open). A shared flock keeps the two from
-  # rebuilding the DB at the same time when the 1st falls on a Monday.
+  # rebuilding the DB at the same time when the 1st falls on a Monday. On success, realestate-alerts sends
+  # what's new (listings, price cuts, tax deeds, delinquency, watchlist) through the Hermes/Leonard
+  # Telegram bot: sandboxed (DynamicUser, repo read-only), its only secret is the bot token.
   flake.modules.nixos.realestate-refresh =
     { config, pkgs, ... }:
     let
       repo = "/home/siigna/src/siigna/realestate";
+      python = pkgs.python3.withPackages (ps: [ ps.duckdb ps.requests ]);
       job = target: timeout: {
         description = "realestate ${target} refresh";
+        onSuccess = [ "realestate-alerts.service" ];
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         path = [
@@ -45,5 +49,20 @@
       systemd.timers.realestate-weekly = timer "Mon *-*-* 06:00:00";
       systemd.services.realestate-monthly = job "monthly" "12h";
       systemd.timers.realestate-monthly = timer "*-*-01 01:00:00";
+      systemd.services.realestate-alerts = {
+        description = "realestate Telegram alerts";
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        environment.HOME = "/tmp";
+        serviceConfig = {
+          Type = "oneshot";
+          DynamicUser = true;
+          StateDirectory = "realestate-alerts";
+          EnvironmentFile = "/var/lib/hermes-secrets/env"; # TELEGRAM_BOT_TOKEN, TELEGRAM_ALLOWED_USERS
+          BindReadOnlyPaths = [ "${repo}:/repo" ]; # /home/siigna is 0700
+          ExecStart = "${python}/bin/python3 /repo/alerts/notify.py --db /repo/data/db/realestate.duckdb"
+            + " --state /var/lib/realestate-alerts/state.json --config /repo/web/map/config.json";
+        };
+      };
     };
 }
