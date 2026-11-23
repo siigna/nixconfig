@@ -20,7 +20,7 @@ in
         lightbar
         hermes
         metabase
-        realestate-weekly
+        realestate-refresh
       ];
 
       networking.hostName = "steammachine";
