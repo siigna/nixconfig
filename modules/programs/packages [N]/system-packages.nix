@@ -78,6 +78,7 @@
         duckdb
         nodejs_22
         gnumeric
+        qgis # opens ~/src/siigna/realestate/data/qgis/realestate.gpkg
         gimp-with-plugins
         dbeaver-bin
         woeusb-ng
