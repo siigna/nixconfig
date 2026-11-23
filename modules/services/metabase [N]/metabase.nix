@@ -7,7 +7,7 @@
     { pkgs, ... }:
     let
       port = 3001;
-      dbDir = "/home/siigna/src/siigna/realestate/esmervidence/sources/realestate";
+      dbDir = "/home/siigna/src/siigna/realestate/data/db";
       # 1.5.5.0: DuckDB 1.5.5 (matches the writer) and the Metabase v63 connection-pool fix
       duckdbDriver = pkgs.fetchurl {
         url = "https://github.com/motherduckdb/metabase_duckdb_driver/releases/download/1.5.5.0/duckdb.metabase-driver.jar";
