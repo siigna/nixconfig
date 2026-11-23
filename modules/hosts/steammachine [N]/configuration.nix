@@ -21,6 +21,7 @@ in
         hermes
         metabase
         realestate-refresh
+        realestate-backup
         land-tunnel
       ];
 
