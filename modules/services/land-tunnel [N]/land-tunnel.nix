@@ -26,7 +26,7 @@
         serviceConfig = {
           User = "land-tunnel";
           ExecStart = builtins.concatStringsSep " " [
-            "${pkgs.openssh}/bin/ssh -N -T"
+            "${pkgs.openssh}/bin/ssh -N -T -4" # the relay is IPv4-only (and *.siigna.net has an AAAA wildcard)
             "-i /var/lib/land-tunnel/id_ed25519"
             "-o BatchMode=yes"
             "-o ExitOnForwardFailure=yes" # a forward that can't bind is a failure, not a silent half-tunnel
