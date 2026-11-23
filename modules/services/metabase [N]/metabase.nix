@@ -21,18 +21,15 @@
         listen.port = port;
         openFirewall = true;
       };
-      # DuckDB autoloads extensions (icu, for the TimeZone Metabase sets) into ~/.duckdb; the DynamicUser
-      # has no home, so point it at the writable state directory.
-      systemd.services.metabase.environment = {
-        HOME = "/var/lib/metabase";
-        # DuckDB extensions are generic-Linux .so files needing libstdc++, which the JVM doesn't load
-        LD_LIBRARY_PATH = "${pkgs.stdenv.cc.cc.lib}/lib";
-      };
+      # DuckDB autoloads extensions (icu, for the TimeZone the driver sets) into $HOME/.duckdb and dlopens them.
+      # The DynamicUser's state directory is mounted noexec, so keep them in its private /tmp instead
+      # (re-downloaded after a restart, ~20 MB).
+      systemd.services.metabase.environment.HOME = "/tmp/home";
       systemd.services.metabase.serviceConfig = {
         BindReadOnlyPaths = [ "${dbDir}:/data" ];
         # MB_PLUGINS_DIR is /var/lib/metabase/plugins (writable: Metabase unpacks its own drivers there too)
         ExecStartPre = [
-          "${pkgs.coreutils}/bin/mkdir -p /var/lib/metabase/plugins"
+          "${pkgs.coreutils}/bin/mkdir -p /tmp/home /var/lib/metabase/plugins"
           "${pkgs.coreutils}/bin/ln -sf ${duckdbDriver} /var/lib/metabase/plugins/duckdb.metabase-driver.jar"
         ];
       };
