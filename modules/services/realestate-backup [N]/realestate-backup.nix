@@ -29,7 +29,7 @@
           tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
           git config --global --add safe.directory ${repo}
           git -C ${repo} bundle create "$tmp/realestate.bundle" --all
-          git bundle verify "$tmp/realestate.bundle" >/dev/null
+          git -C ${repo} bundle verify "$tmp/realestate.bundle" >/dev/null
           aws s3 cp --no-progress "$tmp/realestate.bundle" ${bucket}/realestate.bundle
           aws s3 cp --no-progress /var/lib/metabase/metabase.db.mv.db ${bucket}/metabase.db.mv.db
           if [ -f /var/lib/realestate-alerts/state.json ]; then
