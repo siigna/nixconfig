@@ -26,7 +26,8 @@
         # MB_PLUGINS_DIR is /var/lib/metabase/plugins (writable: Metabase unpacks its own drivers there too)
         ExecStartPre = [
           "${pkgs.coreutils}/bin/mkdir -p /var/lib/metabase/plugins"
-          "${pkgs.coreutils}/bin/ln -sf ${duckdbDriver} /var/lib/metabase/plugins/duckdb.metabase-driver.jar"
+          # copied, not symlinked: Metabase ignores a symlinked plugin jar
+          "${pkgs.coreutils}/bin/install -m 644 ${duckdbDriver} /var/lib/metabase/plugins/duckdb.metabase-driver.jar"
         ];
       };
     };
