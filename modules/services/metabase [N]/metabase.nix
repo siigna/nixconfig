@@ -24,12 +24,12 @@
       # DuckDB autoloads extensions (icu, for the TimeZone the driver sets) into $HOME/.duckdb and dlopens them.
       # The DynamicUser's state directory is mounted noexec, so keep them in its private /tmp instead
       # (re-downloaded after a restart, ~20 MB).
-      systemd.services.metabase.environment.HOME = "/tmp/home";
+      systemd.services.metabase.environment.HOME = "/tmp"; # always exists (a subdir made in ExecStartPre did not survive)
       systemd.services.metabase.serviceConfig = {
         BindReadOnlyPaths = [ "${dbDir}:/data" ];
         # MB_PLUGINS_DIR is /var/lib/metabase/plugins (writable: Metabase unpacks its own drivers there too)
         ExecStartPre = [
-          "${pkgs.coreutils}/bin/mkdir -p /tmp/home /var/lib/metabase/plugins"
+          "${pkgs.coreutils}/bin/mkdir -p /var/lib/metabase/plugins"
           "${pkgs.coreutils}/bin/ln -sf ${duckdbDriver} /var/lib/metabase/plugins/duckdb.metabase-driver.jar"
         ];
       };
