@@ -18,6 +18,7 @@
         jq
         diffutils
         fwupd
+        android-tools # adb to siigna's phone over Tailscale (AGENTS.md "Phone")
       ];
       settings = {
         model.default = "anthropic/claude-sonnet-5.5";

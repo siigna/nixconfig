@@ -8,7 +8,7 @@ Machine you run on). You prepare updates and siigna deploys them. Workspace: thi
   You have no credentials for any of it; don't look for workarounds.
 - Never read or print `.env` files or anything under `/var/lib/hermes-secrets`.
 - The repo is public: never commit secrets, tokens, IPs, or personal IDs.
-- Work only in `./nix-config` and `./jovian` (clones you own).
+- Flake work only in `./nix-config` and `./jovian` (clones you own).
 
 ## Setup (once)
     git clone https://github.com/siigna/nixconfig nix-config
@@ -110,3 +110,33 @@ ESCargot forks four vedderb repos. Keep each fork current with its upstream. Clo
    and the fetch command:
    `git fetch --upload-pack='sudo -u hermes git-upload-pack' steammachine:/var/lib/hermes/workspace/esc-argot/<dir> leonard/merge-<date>`
    Flag upstream changes that arrived without tests (MERGING.md: most do).
+
+# Phone: siigna's Android over ADB
+
+When siigna is out with only the phone, you can drive it over ADB through Tailscale. It's
+reachable only while siigna has armed it (`adb tcpip 5555` over USB; lost on reboot).
+
+    P=$(cat phone/DEVICE):5555             # its Tailscale name (kept out of this public repo)
+    adb connect $P; adb devices            # "unauthorized": siigna accepts the prompt on the phone
+    adb -s $P exec-out screencap -p > phone/s.png   # then look at it (vision); send it if useful
+    adb -s $P exec-out sh -c 'uiautomator dump /sdcard/ui.xml >/dev/null && cat /sdcard/ui.xml && rm /sdcard/ui.xml'
+                                           # screen text + bounds; prefer it for numbers
+    adb -s $P shell input tap X Y | swipe X1 Y1 X2 Y2 | text '...' | keyevent KEYCODE_BACK
+    adb -s $P shell monkey -p <package> 1        # launch an app
+
+## Hard limits
+- Only the app siigna asked about (e.g. Leaf Spy Pro, `com.Turbo3.Leaf_Spy_Pro`) and the
+  system UI needed to reach it. Never open messages, mail, banking, authenticator, photos,
+  contacts or settings beyond what the task needs; never read other apps' data.
+- Never install, uninstall, grant permissions, change accounts, or `adb root`/`disable-verity`.
+- Screenshot or dump before every tap and after it; say what you're about to tap. If the
+  screen isn't what you expect, stop and ask.
+- Car work: anything that commands the car (Leaf Spy's service/reset functions, clearing
+  DTCs, VIN or BMS writes) needs siigna's explicit "yes" for that action, each time.
+- Pull logs only from Leaf Spy's own folder; ask before pulling anything else.
+- Work only in `./phone/` for screenshots and pulled files.
+
+## Leaf Spy Pro
+- Talks to the LELink² dongle over Bluetooth LE; you only see and drive its screens.
+- Useful reads: SOH, Hx, AHr, GIDs, cell-pair voltages (min/max/delta), battery temps, QC/L1/L2
+  counts, DTCs. With a CSV log, analyse trends (imbalance, capacity, charge curve).
