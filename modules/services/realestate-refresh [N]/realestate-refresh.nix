@@ -52,6 +52,22 @@
       systemd.timers.realestate-weekly = timer "Mon *-*-* 06:00:00";
       systemd.services.realestate-monthly = job "monthly" "36h";
       systemd.timers.realestate-monthly = timer "*-*-01 01:00:00";
+      # The web map + notes API (`make serve`: Caddy :3000 and web/notes_api.py :3002), which the land-tunnel
+      # relays; a tmux window before 2026-12-10, so a reboot (SteamOS kernel update) took the site down.
+      systemd.services.realestate-site = {
+        description = "realestate web map and notes API";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        path = [ config.nix.package pkgs.git pkgs.gnumake pkgs.bash pkgs.coreutils ];
+        serviceConfig = {
+          User = "siigna";
+          WorkingDirectory = repo;
+          ExecStart = "${config.nix.package}/bin/nix develop --command make serve";
+          Restart = "always";
+          RestartSec = 10;
+        };
+      };
       systemd.services.realestate-arizona = {
         description = "realestate Arizona county scrapes";
         after = [ "network-online.target" ];
