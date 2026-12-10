@@ -6,28 +6,15 @@ as `deck`, and is nixdeck's remote builder (`nixbuild.nix`, ahead of nixbuild.ne
 Hardware as installed: AMD Custom CPU 1772 (12 threads), Navi 33 GPU, 16 GB RAM, 512 GB Kingston
 NVMe (`nvme0n1`), Realtek RTL8111 ethernet (`enp5s0`), Qualcomm WCN6855 Wi-Fi (`wlp6s0`, ath11k).
 
-**Jovian device module from an unmerged PR.** steammachine imports `jovian-fremont`, i.e. Jovian
-over flake input `jovian-nixos-fremont`: K900's #598 (WIP). Until 2026-11-05 that was GitHub's
-`refs/pull/598/merge` test-merge; since Jovian's #602 fix (`cca80286`) edits
-`modules/devices/steamdeck/kernel.nix`, which #598 deletes, the PR conflicts and the ref stopped
-updating. So it's now branch `fremont-598-rebase` in our fork siigna/Jovian-NixOS: #598's three
-commits rebased onto `development` (`422ba2f`). The one conflict was resolved by keeping a
-Deck-only `steamdeck/kernel.nix` with just Jovian's Deck kernel params (`fbcon=rotate:1`,
-`sched_hw_submission=4`, `dcdebugmask=0x60000`), imported from `steamdeck/default.nix`; #598's
-generic `steamos/kernel.nix` keeps the vendor kernel and HID preload. Re-rebase when #598 or
-`development` moves (clone the fork, `git fetch upstream pull/598/head`, rebase, nixfmt, push).
-#602 also means fremont no longer gets `amdgpu.sched_hw_submission=4`/`dcdebugmask=0x20000`
-from Jovian, so the host sets both itself. The host sets `jovian.devices.steammachine.enable`, which turns
-on `jovian.hardware.valve` (Jovian kernel, Valve Mesa `mesa-radeonsi-jupiter`, fan control,
+**Jovian device module.** steammachine imports `jovian` like nixdeck. The `steammachine` device
+module is K900's #598, in Jovian `development` since 2026-12 (until then we carried it as
+`jovian-nixos-fremont`, a rebase in our fork). The host sets `jovian.devices.steammachine.enable`, which turns
+on `jovian.hardware.valve` (Jovian kernel, Valve Mesa `mesa-radeonsi-jupiter`, amdgpu
+`sched_hw_submission=4`/`dcdebugmask=0x60000` (the 0x40000 backlight bit is moot without a panel), fan control,
 `steamdeck-dsp`), `linux-firmware-holo`, the fwupd `fremont-hw-support` BIOS remote (no auto-update),
 and `enableLightbarControl`, which the host turns **off**: it makes `/sys/class/leds/*/<attr>`
 `0660 root:users` via tmpfiles, and with that Steam's own light bar setting fought the `lightbar`
-daemon (seen 2026-10-25). Root-only, the daemon wins and Steam's LED setting does nothing. Chosen over
-duckysocks22's #584, which on its 2026-10-18 rebase drops `./cec.nix` from `modules/steamos` (no
-`enableHdmiCecIntegration`, no cecd) and uses `pkgs.linuxPackages_jovian`, gone since the scope
-change. If the merge ref stops resolving (PR closed/conflicting), `make update` fails on it: pin a
-rev or switch back to `jovian` + `jovian.hardware.has.amd.gpu` + `boot.kernelPackages =
-pkgs.jovianPackages.linuxPackages`. Once #598 lands: drop the input, import `jovian`. Keep the CEC
+daemon (seen 2026-10-25). Root-only, the daemon wins and Steam's LED setting does nothing. Keep the CEC
 `boot.kernelPatches` entry until Jovian's kernel enables those options itself (the follow-up
 `hdmi_cec` work, in neither PR).
 

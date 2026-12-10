@@ -1,7 +1,5 @@
 { inputs, ... }:
 let
-  # Same module over different Jovian trees: `jovian` tracks master, `jovian-fremont` the
-  # steammachine PR (flake input jovian-nixos-fremont). A host imports exactly one of them.
   mkJovian =
     src:
     { pkgs, ... }:
@@ -73,5 +71,4 @@ let
 in
 {
   flake.modules.nixos.jovian = mkJovian inputs.jovian-nixos;
-  flake.modules.nixos.jovian-fremont = mkJovian inputs.jovian-nixos-fremont;
 }

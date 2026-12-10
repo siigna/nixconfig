@@ -34,22 +34,11 @@ Machine you run on). You prepare updates and siigna deploys them. Workspace: thi
    patch, pin or hold one input with a comment saying why and when to drop it. Don't refactor.
    If a fix needs a judgment call, stop and report instead.
 6. Commit on `leonard/update`, one commit, message in the repo's style:
-   `nixos: bump inputs (nixpkgs <short>, Jovian <short>, #598 rebase <short>)`, body listing
+   `nixos: bump inputs (nixpkgs <short>, Jovian <short>)`, body listing
    versions that matter (kernel, Mesa, GNOME/Plasma, Steam client) and every fix or hold.
 7. Report on Telegram, terse: what moved, notable versions, build result per host, closure
    size change, fixes/holds, and the fetch command:
    `git fetch --upload-pack='sudo -u hermes git-upload-pack' steammachine:/var/lib/hermes/workspace/nix-config leonard/update`
-
-## Jovian PR #598 (steammachine's Jovian)
-`jovian-nixos-fremont` is #598 rebased onto Jovian `development` in the fork
-`siigna/Jovian-NixOS` branch `fremont-598-rebase`. Each run:
-- `git ls-remote https://github.com/Jovian-Experiments/Jovian-NixOS refs/pull/598/head refs/heads/development`
-  and compare with the fork branch's base and #598 commits.
-- If #598 merged: say so; the fix is to drop the input and import `jovian` (siigna decides).
-- If either side moved: in `./jovian` (clone of the fork, `upstream` = Jovian-Experiments),
-  rebase #598's commits onto `upstream/development`, `nixfmt` changed files, then build
-  steammachine with `--override-input jovian-nixos-fremont path:$PWD/../jovian`. Report the
-  new local branch head; siigna pushes it. Conflicts you can't resolve mechanically: report.
 
 ## Also report (read-only checks)
 - `fwupdmgr get-updates` output for the Machine (BIOS comes from the `fremont-hw-support`

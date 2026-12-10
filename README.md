@@ -37,9 +37,8 @@ coding assistant, but they're the most detailed documentation in the repo.
 
 ## Things that might be interesting
 
-- **Steam Machine on Jovian.** The host uses the unmerged device module from
-  [Jovian-NixOS#598](https://github.com/Jovian-Experiments/Jovian-NixOS/pull/598) through its own
-  flake input, so the Deck stays on Jovian master. A kernel patch enables HDMI-CEC through the
+- **Steam Machine on Jovian.** The host uses Jovian's `steammachine` device module
+  ([Jovian-NixOS#598](https://github.com/Jovian-Experiments/Jovian-NixOS/pull/598)). A kernel patch enables HDMI-CEC through the
   board's ChromeOS EC, so the TV remote drives Steam. Suspend is disabled because the box is also
   a build server. Details in `modules/hosts/steammachine [N]/CLAUDE.md`.
 - **Light bar daemon** (`modules/programs/lightbar [N]/`). It turns the Steam Machine's 17-LED

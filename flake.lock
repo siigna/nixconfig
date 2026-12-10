@@ -281,23 +281,6 @@
         "type": "github"
       }
     },
-    "jovian-nixos-fremont": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795288924,
-        "narHash": "sha256-9b/dTPPOsY6EIbZiKi04YaBkmcc9UNMpSrnM9lk1iiY=",
-        "owner": "siigna",
-        "repo": "Jovian-NixOS",
-        "rev": "5b9e29f5835bfeb3095c7fb4673ed612e3d6dc69",
-        "type": "github"
-      },
-      "original": {
-        "owner": "siigna",
-        "ref": "fremont-598-rebase",
-        "repo": "Jovian-NixOS",
-        "type": "github"
-      }
-    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": [
@@ -601,7 +584,6 @@
         "home-manager": "home-manager",
         "import-tree": "import-tree",
         "jovian-nixos": "jovian-nixos",
-        "jovian-nixos-fremont": "jovian-nixos-fremont",
         "nix-index-database": "nix-index-database",
         "nix-tracking": "nix-tracking",
         "nixos-config-tui": "nixos-config-tui",
