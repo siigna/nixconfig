@@ -13,6 +13,7 @@ its own installer (not Nix). Nix 2.36 multi-user + flakes; `jetson` is a trusted
 - `nix.enable` stays false (system-manager default): `/etc/nix/nix.conf` is the installer's, edited
   by hand (`experimental-features`, `trusted-users = root jetson`).
 - `jetlink-status` input is github:siigna/jetlink-status; bump with `nix flake update jetlink-status`.
-  The LED is bicolour (pins 29 green, 31 red, 30 GND); `--single` in ExecStart for one LED.
+  The LED is the case power-button LED on pin 29 (`--single`); drop the flag for a red/green LED
+  on pins 29 (green) + 31 (red).
 - Secrets stay out of the store: `/etc/jetlink-led.conf` (jetlink web password, root 0600); the unit
   has `ConditionPathExists` on it.

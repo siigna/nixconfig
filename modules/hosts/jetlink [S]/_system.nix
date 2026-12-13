@@ -12,16 +12,16 @@ in
 
   environment.systemPackages = [ led ];
 
-  # Status LED on header pins 29/31. The jetlink web page password lives outside the store, in
-  # /etc/jetlink-led.conf (PASSWORD=..., root 0600).
+  # Status LED: the case's power-button LED on header pin 29 (+30 GND). The jetlink web page
+  # password lives outside the store, in /etc/jetlink-led.conf (PASSWORD=..., root 0600).
   systemd.services.jetlink-led = {
-    description = "jetlink status LED (header pins 29/31)";
+    description = "jetlink status LED (header pin 29)";
     after = [ "jetlink-server.service" ];
     wantedBy = [ "system-manager.target" ];
     unitConfig.ConditionPathExists = "/etc/jetlink-led.conf";
     serviceConfig = {
-      # bicolour LED on pins 29 (green) + 31 (red); add " --single" for one LED on pin 29
-      ExecStart = "${led}/bin/jetlink-led";
+      # one LED on pin 29; drop --single for a red/green LED on pins 29 (green) + 31 (red)
+      ExecStart = "${led}/bin/jetlink-led --single";
       Restart = "always";
       RestartSec = 3;
     };
