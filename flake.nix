@@ -74,5 +74,17 @@
       url = "github:oddlama/nixos-config-tui";
     };
 
+    # system-manager: NixOS-style systemd units and /etc on a non-NixOS host (the jetlink Jetson, Ubuntu)
+    system-manager = {
+      url = "github:numtide/system-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # jetlink status LED for the Jetson (jetlink host, system-manager)
+    jetlink-status = {
+      url = "github:siigna/jetlink-status";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 }

@@ -44,6 +44,17 @@ switch:
 boot:
 	sudo nixos-rebuild boot $(FLAKE_ARG) $(BUILDERS_ARG) $(BUILDHOST_ARG) $(TARGET_ARG)
 
+# jetlink (Jetson, Ubuntu + system-manager): evaluate here, build on the Jetson's own store (aarch64),
+# then register the profile and activate it there.
+JETLINK ?= jetson@jetlink
+
+jetlink-switch:
+	@drv=$$(nix eval --raw .\#systemConfigs.jetlink.drvPath) && \
+	  nix copy --derivation --to ssh-ng://$(JETLINK) "$$drv" && \
+	  out=$$(nix build --no-link --print-out-paths --store ssh-ng://$(JETLINK) "$$drv^*") && \
+	  echo "$$out" && \
+	  ssh -t $(JETLINK) "sudo $$out/bin/register-profile && sudo $$out/bin/activate"
+
 update:
 	nix flake update
 
