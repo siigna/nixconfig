@@ -19,6 +19,22 @@ let
       nixpkgs.config.allowUnfree = true;
       services.pulseaudio.enable = false;
 
+      # Jovian's pipewire 1.6.12-jupiter0-jovian1 already carries the libcamera 0.8 fix, so
+      # nixpkgs' libcamera-0.8-compat.patch (still in its patches) fails with "Hunk #1 FAILED at 69"
+      # in libcamera-device.cpp. Drop it. Remove this once Jovian's pipewire builds without it
+      # (i.e. the build passes with this overlay deleted).
+      nixpkgs.overlays = [
+        (_: prev: {
+          jovianPackages = prev.jovianPackages.overrideScope (
+            _: jprev: {
+              pipewire = jprev.pipewire.overrideAttrs (old: {
+                patches = builtins.filter (p: !(prev.lib.hasSuffix "libcamera-0.8-compat.patch" (toString p))) old.patches;
+              });
+            }
+          );
+        })
+      ];
+
       # Decky Loader requires CEF remote debugging to inject into the Steam UI.
       # Steam only picks this up at launch, so the file must exist beforehand.
       # (Removing the file later doesn't disable it — Steam caches the state.)
