@@ -145,6 +145,7 @@ uv2nix build, with `nixpkgs` followed).
 | `claude-plugins` | `packages/claude-plugins/` | Local plugin marketplace built from pinned upstream repos |
 | `empryo` | `packages/empryo/` | Empryo (ex-SoulForge) AI coding agent; prebuilt unfree Bun binary, `deps/` kept beside it in `libexec` |
 | `reversepuck` | `packages/reversepuck/` | ReversePuck Deck app from safijari/openpuck (pinned rev); nixpkgs Python replaces upstream's uv launcher; `scpair-deck-pad.patch` keeps `scpair pair` off the Deck's built-in pad |
+| `jlcone` | `packages/jlcone/` | JLCPCB desktop app (Electron); pinned upstream AppImage, bump `version` + hash |
 | `escargot-tool` | `packages/escargot-tool/` | ESCargot VESC Tool fork; pinned AppImage from releases.escargot.free (no "latest" alias — bump `release` + hashes in `release.nix`), installed by `vesc-tool` as `escargot-tool` |
 | `escargot-tool-wine` | `packages/escargot-tool/wine.nix` | Same release's Windows `.exe` under Wine, own prefix; stub `icuuc.dll` (`icuuc-stub.c`) stands in for the Windows 10 system ICU Wine lacks |
 

@@ -9,6 +9,7 @@ self: super: {
   dippy = super.callPackage ./dippy { };
   agnix = super.callPackage ./agnix { };
   empryo = super.callPackage ./empryo { };
+  jlcone = super.callPackage ./jlcone { };
   escargot-tool = super.callPackage ./escargot-tool { };
   escargot-tool-wine = self.callPackage ./escargot-tool/wine.nix { };
   claude-plugins = self.callPackage ./claude-plugins { };

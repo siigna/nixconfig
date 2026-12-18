@@ -115,6 +115,7 @@
         tytools
         netflix
         bambu-studio
+        jlcone
         bottles-unwrapped
         codex
         empryo
